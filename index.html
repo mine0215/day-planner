@@ -1365,7 +1365,9 @@ footer.note code{font-family:var(--font-mono)}
      lives; everywhere else the strip under the header nags until you export. */
   var LS_BACKUP = LS_KEY + "-backup";
   var BACKUP_STALE_DAYS = 3;
-  var canAutoBackup = typeof window.showSaveFilePicker === "function";
+  // Asked at the moment it matters rather than cached, so the strip always reflects
+  // what this browser can actually do.
+  function canAutoBackup(){ return typeof window.showSaveFilePicker === "function"; }
   var backupHandle = null, pendingHandle = null, backupTimer = 0;
 
   function snapshot(){
@@ -1392,7 +1394,11 @@ footer.note code{font-family:var(--font-mono)}
         var db = req.result, os;
         try{ os = db.transaction("handles", write ? "readwrite" : "readonly").objectStore("handles"); }
         catch(e){ db.close(); return resolve(null); }
-        var r = write ? os.put(value, "backup") : os.get("backup");
+        var r;
+        // A handle that cannot be cloned (some private modes) throws right here; without
+        // this the promise would never settle and the backup would quietly never happen.
+        try{ r = write ? os.put(value, "backup") : os.get("backup"); }
+        catch(e){ db.close(); return resolve(null); }
         r.onsuccess = function(){ resolve(write ? true : (r.result || null)); db.close(); };
         r.onerror = function(){ resolve(null); db.close(); };
       };
@@ -1450,7 +1456,7 @@ footer.note code{font-family:var(--font-mono)}
     else if(days >= BACKUP_STALE_DAYS) text.textContent = tr("backupStale", {d: days});
     else { el.hidden = true; return; }
     btn.textContent = pendingHandle ? tr("backupReconnect")
-      : (canAutoBackup ? tr("backupPick") : tr("backupNow"));
+      : (canAutoBackup() ? tr("backupPick") : tr("backupNow"));
     btn.hidden = false;
     el.hidden = false;
   }
@@ -1465,9 +1471,9 @@ footer.note code{font-family:var(--font-mono)}
         })["catch"](function(){});
         return;
       }
-      if(canAutoBackup) pickBackupFile(); else exportNow();
+      if(canAutoBackup()) pickBackupFile(); else exportNow();
     });
-    if(DEMO || !canAutoBackup){ renderBackupNote(); return; }
+    if(DEMO || !canAutoBackup()){ renderBackupNote(); return; }
     handleStore(false).then(function(h){
       if(!h || !h.queryPermission) return;
       return h.queryPermission({mode:"readwrite"}).then(function(p){

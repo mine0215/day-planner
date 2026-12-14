@@ -28,7 +28,7 @@ function send(res, code, body) {
   res.end(body);
 }
 
-http.createServer((req, res) => {
+const server = http.createServer((req, res) => {
   if (req.method !== "GET" && req.method !== "HEAD") return send(res, 405, "method not allowed");
 
   let rel;
@@ -58,11 +58,13 @@ http.createServer((req, res) => {
     if (req.method === "HEAD") return res.end();
     fs.createReadStream(file).on("error", () => res.end()).pipe(res);
   });
-}).listen(port, host, () => {
-  const url = "http://" + host + ":" + port;
-  console.log(url);
-  if (!process.argv.includes("--open")) return;
-  // Only ever a fixed loopback URL, so there is nothing here for a caller to inject.
+});
+
+const url = "http://" + host + ":" + port;
+const wantOpen = process.argv.includes("--open");
+
+function openBrowser() {
+  // Only ever the fixed loopback URL above, so there is nothing here to inject into.
   const spawn = require("child_process").spawn;
   const cmd = process.platform === "win32" ? ["cmd", ["/c", "start", "", url]]
     : process.platform === "darwin" ? ["open", [url]]
@@ -72,4 +74,22 @@ http.createServer((req, res) => {
   } catch (e) {
     console.log("open it yourself: " + url);
   }
+}
+
+server.on("error", (e) => {
+  // Launching a second time is the normal case for a desktop shortcut, not a failure:
+  // something is already serving this port, so just show the planner and get out of the way.
+  if (e.code === "EADDRINUSE") {
+    console.log("already running at " + url);
+    if (wantOpen) openBrowser();
+    setTimeout(() => process.exit(0), 500);
+    return;
+  }
+  console.error(e.message);
+  process.exit(1);
+});
+
+server.listen(port, host, () => {
+  console.log(url);
+  if (wantOpen) openBrowser();
 });
