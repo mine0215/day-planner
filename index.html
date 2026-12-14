@@ -68,6 +68,9 @@ h1{font-size:16px;font-weight:700;margin:0;letter-spacing:.02em}
   border-radius:7px;background:var(--panel);color:var(--ink-soft);font-size:11.5px;line-height:1.5}
 .demo-note[hidden]{display:none}
 .demo-note a{color:var(--accent);font-weight:600;margin-left:6px}
+.demo-note.ok{border-left-color:var(--accent)}
+.demo-note button{margin-left:8px;padding:2px 9px;font-size:11px;vertical-align:baseline}
+.demo-note button[hidden]{display:none}
 
 .panes{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:stretch;flex:1 1 auto;min-height:0}
 
@@ -223,6 +226,9 @@ footer.note code{font-family:var(--font-mono)}
   <p class="demo-note" id="demo-note" hidden><span class="t"></span>
     <a href="https://github.com/mine0215/day-planner" rel="noopener noreferrer"></a></p>
 
+  <!-- Nags until a copy of the data exists outside the browser. -->
+  <p class="demo-note" id="backup-note" hidden><span class="t"></span><button class="ghost" id="btn-backup" type="button"></button></p>
+
   <div class="panes">
     <section class="board" id="board">
       <div class="board-head"><h2 data-i18n="boardTitle"></h2></div>
@@ -286,6 +292,14 @@ footer.note code{font-family:var(--font-mono)}
       demoNotice:"This is the hosted copy — what you enter stays in this tab only and is gone when you close it.", demoGet:"Download it to keep your work",
       clearDone:"Clear all", clearTitle:"Clear completed tasks",
       autoDeleteNote:"Removed automatically 24 hours after being finished.",
+      backupNever:"No backup yet — clearing your browser's data would erase this planner.",
+      backupStale:"Last backup was {d} days ago.",
+      backupPick:"Choose a backup file",
+      backupNow:"Export now",
+      backupOn:"Backing up to {name}",
+      backupReconnect:"Reconnect backup",
+      backupSaved:"Backed up",
+      backupFail:"Backup failed — choose the file again",
       clearBody:"This removes {n} completed tasks and the {b} blocks scheduled for them. It cannot be undone.",
       clearConfirm:"Delete them", toastCleared:"Cleared {n} tasks",
       durM:"{m} min", durH:"{h} h", durHM:"{h} h {m} min"
@@ -314,6 +328,14 @@ footer.note code{font-family:var(--font-mono)}
       demoNotice:"これは公開版です。入力した内容はこのタブの中だけに残り、閉じると消えます。", demoGet:"保存して使うにはダウンロード",
       clearDone:"すべて消す", clearTitle:"完了したタスクを消す",
       autoDeleteNote:"完了から24時間で自動的に消えます。",
+      backupNever:"バックアップがありません。ブラウザのデータを消すとこの記録も消えます。",
+      backupStale:"最後のバックアップから {d} 日経ちました。",
+      backupPick:"バックアップ先を選ぶ",
+      backupNow:"今すぐ書き出す",
+      backupOn:"{name} に自動バックアップ中",
+      backupReconnect:"バックアップを再接続",
+      backupSaved:"バックアップしました",
+      backupFail:"バックアップに失敗しました。保存先を選び直してください",
       clearBody:"完了タスク {n} 件と、それに紐づく予定 {b} 件を消します。元に戻せません。",
       clearConfirm:"消す", toastCleared:"{n} 件を消しました",
       durM:"{m}分", durH:"{h}時間", durHM:"{h}時間{m}分"
@@ -342,6 +364,14 @@ footer.note code{font-family:var(--font-mono)}
       demoNotice:"这是在线版。您输入的内容只保存在当前标签页中，关闭后即消失。", demoGet:"下载后可长期保存",
       clearDone:"全部清除", clearTitle:"清除已完成的任务",
       autoDeleteNote:"完成 24 小时后自动删除。",
+      backupNever:"尚无备份。清除浏览器数据会一并删除此记录。",
+      backupStale:"距上次备份已过 {d} 天。",
+      backupPick:"选择备份文件",
+      backupNow:"立即导出",
+      backupOn:"正在自动备份到 {name}",
+      backupReconnect:"重新连接备份",
+      backupSaved:"已备份",
+      backupFail:"备份失败，请重新选择文件",
       clearBody:"将删除 {n} 个已完成任务，以及为它们安排的 {b} 个时段。此操作无法撤销。",
       clearConfirm:"删除", toastCleared:"已清除 {n} 个任务",
       durM:"{m} 分钟", durH:"{h} 小时", durHM:"{h} 小时 {m} 分"
@@ -370,6 +400,14 @@ footer.note code{font-family:var(--font-mono)}
       demoNotice:"這是線上版。您輸入的內容只保存在目前分頁中，關閉後即消失。", demoGet:"下載後可長期保存",
       clearDone:"全部清除", clearTitle:"清除已完成的任務",
       autoDeleteNote:"完成 24 小時後自動刪除。",
+      backupNever:"尚無備份。清除瀏覽器資料會一併刪除此紀錄。",
+      backupStale:"距上次備份已過 {d} 天。",
+      backupPick:"選擇備份檔案",
+      backupNow:"立即匯出",
+      backupOn:"正在自動備份到 {name}",
+      backupReconnect:"重新連線備份",
+      backupSaved:"已備份",
+      backupFail:"備份失敗，請重新選擇檔案",
       clearBody:"將刪除 {n} 個已完成任務，以及為它們安排的 {b} 個時段。此操作無法復原。",
       clearConfirm:"刪除", toastCleared:"已清除 {n} 個任務",
       durM:"{m} 分鐘", durH:"{h} 小時", durHM:"{h} 小時 {m} 分"
@@ -398,6 +436,14 @@ footer.note code{font-family:var(--font-mono)}
       demoNotice:"이것은 온라인 버전입니다. 입력한 내용은 이 탭에만 남고 닫으면 사라집니다.", demoGet:"저장해서 쓰려면 다운로드",
       clearDone:"모두 지우기", clearTitle:"완료한 작업 지우기",
       autoDeleteNote:"완료 후 24시간이 지나면 자동으로 삭제됩니다.",
+      backupNever:"백업이 없습니다. 브라우저 데이터를 지우면 이 기록도 사라집니다.",
+      backupStale:"마지막 백업으로부터 {d}일이 지났습니다.",
+      backupPick:"백업 파일 선택",
+      backupNow:"지금 내보내기",
+      backupOn:"{name}에 자동 백업 중",
+      backupReconnect:"백업 다시 연결",
+      backupSaved:"백업했습니다",
+      backupFail:"백업에 실패했습니다. 파일을 다시 선택하세요",
       clearBody:"완료한 작업 {n}개와 거기에 잡아둔 일정 {b}개를 지웁니다. 되돌릴 수 없습니다.",
       clearConfirm:"지우기", toastCleared:"{n}개를 지웠습니다",
       durM:"{m}분", durH:"{h}시간", durHM:"{h}시간 {m}분"
@@ -426,6 +472,14 @@ footer.note code{font-family:var(--font-mono)}
       demoNotice:"Esta es la copia alojada: lo que escribas se queda solo en esta pestaña y desaparece al cerrarla.", demoGet:"Descárgalo para conservar tu trabajo",
       clearDone:"Borrar todo", clearTitle:"Borrar tareas hechas",
       autoDeleteNote:"Se eliminan automáticamente 24 horas después de completarse.",
+      backupNever:"Sin copia de seguridad: borrar los datos del navegador eliminaría esta agenda.",
+      backupStale:"La última copia fue hace {d} días.",
+      backupPick:"Elegir archivo de copia",
+      backupNow:"Exportar ahora",
+      backupOn:"Copiando en {name}",
+      backupReconnect:"Reconectar la copia",
+      backupSaved:"Copia guardada",
+      backupFail:"Error al copiar: elige el archivo de nuevo",
       clearBody:"Se eliminarán {n} tareas hechas y los {b} bloques programados para ellas. No se puede deshacer.",
       clearConfirm:"Eliminar", toastCleared:"{n} tareas eliminadas",
       durM:"{m} min", durH:"{h} h", durHM:"{h} h {m} min"
@@ -454,6 +508,14 @@ footer.note code{font-family:var(--font-mono)}
       demoNotice:"Esta é a cópia hospedada: o que você digitar fica apenas nesta aba e some ao fechá-la.", demoGet:"Baixe para manter seu trabalho",
       clearDone:"Limpar tudo", clearTitle:"Limpar tarefas concluídas",
       autoDeleteNote:"Removidas automaticamente 24 horas após a conclusão.",
+      backupNever:"Sem backup: limpar os dados do navegador apagaria este planner.",
+      backupStale:"O último backup foi há {d} dias.",
+      backupPick:"Escolher arquivo de backup",
+      backupNow:"Exportar agora",
+      backupOn:"Fazendo backup em {name}",
+      backupReconnect:"Reconectar o backup",
+      backupSaved:"Backup salvo",
+      backupFail:"Falha no backup: escolha o arquivo novamente",
       clearBody:"Isso remove {n} tarefas concluídas e os {b} blocos agendados para elas. Não é possível desfazer.",
       clearConfirm:"Excluir", toastCleared:"{n} tarefas removidas",
       durM:"{m} min", durH:"{h} h", durHM:"{h} h {m} min"
@@ -482,6 +544,14 @@ footer.note code{font-family:var(--font-mono)}
       demoNotice:"Ceci est la copie hébergée : ce que vous saisissez reste dans cet onglet et disparaît à sa fermeture.", demoGet:"Téléchargez-le pour conserver votre travail",
       clearDone:"Tout effacer", clearTitle:"Effacer les tâches terminées",
       autoDeleteNote:"Supprimées automatiquement 24 heures après leur achèvement.",
+      backupNever:"Aucune sauvegarde : effacer les données du navigateur supprimerait cet agenda.",
+      backupStale:"Dernière sauvegarde il y a {d} jours.",
+      backupPick:"Choisir un fichier de sauvegarde",
+      backupNow:"Exporter maintenant",
+      backupOn:"Sauvegarde vers {name}",
+      backupReconnect:"Reconnecter la sauvegarde",
+      backupSaved:"Sauvegardé",
+      backupFail:"Échec de la sauvegarde : choisissez à nouveau le fichier",
       clearBody:"{n} tâches terminées et les {b} créneaux programmés pour elles seront supprimés. C'est irréversible.",
       clearConfirm:"Supprimer", toastCleared:"{n} tâches supprimées",
       durM:"{m} min", durH:"{h} h", durHM:"{h} h {m} min"
@@ -510,6 +580,14 @@ footer.note code{font-family:var(--font-mono)}
       demoNotice:"Dies ist die gehostete Kopie: Eingaben bleiben nur in diesem Tab und sind nach dem Schließen weg.", demoGet:"Zum dauerhaften Speichern herunterladen",
       clearDone:"Alle löschen", clearTitle:"Erledigte Aufgaben löschen",
       autoDeleteNote:"Werden 24 Stunden nach Abschluss automatisch gelöscht.",
+      backupNever:"Keine Sicherung – das Löschen der Browserdaten würde diesen Planer löschen.",
+      backupStale:"Letzte Sicherung vor {d} Tagen.",
+      backupPick:"Sicherungsdatei wählen",
+      backupNow:"Jetzt exportieren",
+      backupOn:"Sicherung nach {name}",
+      backupReconnect:"Sicherung neu verbinden",
+      backupSaved:"Gesichert",
+      backupFail:"Sicherung fehlgeschlagen – Datei erneut wählen",
       clearBody:"Dies löscht {n} erledigte Aufgaben und die {b} dafür geplanten Blöcke. Das lässt sich nicht rückgängig machen.",
       clearConfirm:"Löschen", toastCleared:"{n} Aufgaben gelöscht",
       durM:"{m} Min.", durH:"{h} Std.", durHM:"{h} Std. {m} Min."
@@ -538,6 +616,14 @@ footer.note code{font-family:var(--font-mono)}
       demoNotice:"Это онлайн-версия: введённое остаётся только в этой вкладке и исчезает при её закрытии.", demoGet:"Скачайте, чтобы сохранять работу",
       clearDone:"Очистить все", clearTitle:"Удалить выполненные задачи",
       autoDeleteNote:"Удаляются автоматически через 24 часа после завершения.",
+      backupNever:"Резервной копии нет: очистка данных браузера удалит этот планировщик.",
+      backupStale:"Последняя копия создана {d} дн. назад.",
+      backupPick:"Выбрать файл копии",
+      backupNow:"Экспортировать сейчас",
+      backupOn:"Копирование в {name}",
+      backupReconnect:"Подключить копию заново",
+      backupSaved:"Копия сохранена",
+      backupFail:"Не удалось сохранить копию — выберите файл заново",
       clearBody:"Будут удалены выполненные задачи ({n}) и запланированные для них блоки ({b}). Отменить это нельзя.",
       clearConfirm:"Удалить", toastCleared:"Удалено задач: {n}",
       durM:"{m} мин", durH:"{h} ч", durHM:"{h} ч {m} мин"
@@ -720,6 +806,7 @@ footer.note code{font-family:var(--font-mono)}
         version:1, tasks:Array.from(tasks.values()), blocks:Array.from(blocks.values())
       }))) throw new Error("storage unavailable");
     }catch(e){ toast(tr("toastSaveFail")); }
+    scheduleBackup();
   }
 
   var DONE_TTL = 24*60*60*1000; // finished tasks are swept 24h after they land in "done"
@@ -1271,9 +1358,130 @@ footer.note code{font-family:var(--font-mono)}
     toastTimer = setTimeout(function(){ if(toastEl){ toastEl.remove(); toastEl = null; } }, 2600);
   }
 
-  document.getElementById("btn-export").addEventListener("click", function(){
-    var body = JSON.stringify({version:1, exportedAt:new Date().toISOString(), tasks:Array.from(tasks.values()), blocks:Array.from(blocks.values())}, null, 2);
-    var url = URL.createObjectURL(new Blob([body], {type:"application/json"}));
+  /* ---------- keeping a copy outside the browser ----------
+     Clearing the browser's cache or site data clears localStorage with it, so a planner
+     can vanish without anyone having deleted anything. An ordinary file on disk survives
+     that. Chrome and Edge can keep one up to date automatically once you say where it
+     lives; everywhere else the strip under the header nags until you export. */
+  var LS_BACKUP = LS_KEY + "-backup";
+  var BACKUP_STALE_DAYS = 3;
+  var canAutoBackup = typeof window.showSaveFilePicker === "function";
+  var backupHandle = null, pendingHandle = null, backupTimer = 0;
+
+  function snapshot(){
+    return JSON.stringify({version:1, exportedAt:new Date().toISOString(),
+      tasks:Array.from(tasks.values()), blocks:Array.from(blocks.values())}, null, 2);
+  }
+  function backupMeta(){
+    try{ return JSON.parse(store.get(LS_BACKUP) || "null") || null; }catch(e){ return null; }
+  }
+  function markBackup(name){
+    store.set(LS_BACKUP, JSON.stringify({at:Date.now(), name:name || ""}));
+    renderBackupNote();
+  }
+
+  /* The file handle lives in IndexedDB. A data wipe takes the handle but not the file it
+     points at, so the copy is still there to import by hand. */
+  function handleStore(write, value){
+    return new Promise(function(resolve){
+      var req;
+      try{ req = indexedDB.open("day-planner", 1); }catch(e){ return resolve(null); }
+      req.onupgradeneeded = function(){ req.result.createObjectStore("handles"); };
+      req.onerror = function(){ resolve(null); };
+      req.onsuccess = function(){
+        var db = req.result, os;
+        try{ os = db.transaction("handles", write ? "readwrite" : "readonly").objectStore("handles"); }
+        catch(e){ db.close(); return resolve(null); }
+        var r = write ? os.put(value, "backup") : os.get("backup");
+        r.onsuccess = function(){ resolve(write ? true : (r.result || null)); db.close(); };
+        r.onerror = function(){ resolve(null); db.close(); };
+      };
+    });
+  }
+
+  function writeBackup(){
+    if(!backupHandle) return;
+    var h = backupHandle;
+    h.createWritable().then(function(w){
+      return w.write(snapshot()).then(function(){ return w.close(); });
+    }).then(function(){ markBackup(h.name); })["catch"](function(){
+      backupHandle = null;
+      toast(tr("backupFail"));
+      renderBackupNote();
+    });
+  }
+  /* save() fires on every edit; one write per quiet moment is enough. */
+  function scheduleBackup(){
+    if(!backupHandle) return;
+    clearTimeout(backupTimer);
+    backupTimer = setTimeout(writeBackup, 1500);
+  }
+
+  function pickBackupFile(){
+    window.showSaveFilePicker({
+      suggestedName: "day-planner-backup.json",
+      types: [{description:"JSON", accept:{"application/json":[".json"]}}]
+    }).then(function(h){
+      backupHandle = h;
+      pendingHandle = null;
+      return handleStore(true, h);
+    }).then(function(){
+      writeBackup();
+      toast(tr("backupSaved"));
+    })["catch"](function(){ /* picker dismissed */ });
+  }
+
+  function renderBackupNote(){
+    var el = document.getElementById("backup-note");
+    if(!el) return;
+    var text = el.querySelector(".t"), btn = document.getElementById("btn-backup");
+    if(DEMO){ el.hidden = true; return; }   // the hosted copy keeps nothing to back up
+    if(backupHandle){
+      el.classList.add("ok");
+      text.textContent = tr("backupOn", {name: backupHandle.name});
+      btn.hidden = true;
+      el.hidden = false;
+      return;
+    }
+    el.classList.remove("ok");
+    var m = backupMeta();
+    var days = m ? Math.floor((Date.now() - m.at) / 86400000) : -1;
+    if(!m) text.textContent = tr("backupNever");
+    else if(days >= BACKUP_STALE_DAYS) text.textContent = tr("backupStale", {d: days});
+    else { el.hidden = true; return; }
+    btn.textContent = pendingHandle ? tr("backupReconnect")
+      : (canAutoBackup ? tr("backupPick") : tr("backupNow"));
+    btn.hidden = false;
+    el.hidden = false;
+  }
+
+  function initBackup(){
+    document.getElementById("btn-backup").addEventListener("click", function(){
+      if(pendingHandle){
+        // Permission can only be re-granted from a click, so it is asked for here.
+        pendingHandle.requestPermission({mode:"readwrite"}).then(function(p){
+          if(p === "granted"){ backupHandle = pendingHandle; pendingHandle = null; writeBackup(); }
+          renderBackupNote();
+        })["catch"](function(){});
+        return;
+      }
+      if(canAutoBackup) pickBackupFile(); else exportNow();
+    });
+    if(DEMO || !canAutoBackup){ renderBackupNote(); return; }
+    handleStore(false).then(function(h){
+      if(!h || !h.queryPermission) return;
+      return h.queryPermission({mode:"readwrite"}).then(function(p){
+        if(p === "granted") backupHandle = h; else pendingHandle = h;
+      });
+    })["catch"](function(){})
+    .then(function(){
+      renderBackupNote();
+      if(backupHandle) writeBackup();
+    });
+  }
+
+  function exportNow(){
+    var url = URL.createObjectURL(new Blob([snapshot()], {type:"application/json"}));
     var a = document.createElement("a");
     a.href = url;
     a.download = "day-planner-" + todayStr() + ".json";
@@ -1281,7 +1489,9 @@ footer.note code{font-family:var(--font-mono)}
     a.click();
     a.remove();
     setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
-  });
+    markBackup("");
+  }
+  document.getElementById("btn-export").addEventListener("click", exportNow);
 
   document.getElementById("btn-import").addEventListener("click", function(){
     document.getElementById("file-import").click();
@@ -1320,6 +1530,7 @@ footer.note code{font-family:var(--font-mono)}
       store.set(LS_LANG, lang);
       applyStatic();
       applyDemoNotice();
+      renderBackupNote();
       if(calendar) calendar.setOption("locale", fcLocale());
       renderAll();
     });
@@ -1343,6 +1554,8 @@ footer.note code{font-family:var(--font-mono)}
   load();
   sweepDone();
   setInterval(sweepDone, 5*60*1000);
+  initBackup();
+  setInterval(renderBackupNote, 60*60*1000);   // so "N days ago" does not go stale on screen
   applySlotHeight();
   initCalendar();
   initRange();

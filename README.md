@@ -70,9 +70,29 @@ To keep finished tasks for longer, change `DONE_TTL` in `index.html`.
 | `day-planner-v1-range` | Visible hours and density |
 | `day-planner-v1-ui` | Which board columns are collapsed |
 | `day-planner-v1-lang` | Chosen language |
+| `day-planner-v1-backup` | When the last backup was made |
 
-`localStorage` is per browser and per device — it does not sync. Use **Export** / **Import** to
-move a day's data, or to back it up.
+`localStorage` is per browser and per device — it does not sync. It also goes away with the
+browser's own **Clear browsing data**, which is the usual way a planner disappears without
+anyone having deleted anything. So keep a copy somewhere the browser cannot reach.
+
+### Keeping a copy outside the browser
+
+A strip appears under the header when no backup exists, and again once the last one is three
+days old. What its button offers depends on the browser:
+
+- **Chrome and Edge, served over `http://localhost` or HTTPS** — *Choose a backup file*. Pick
+  where the file lives once, and the planner rewrites it a second or so after every edit. The
+  file is an ordinary `.json` on disk, so clearing browser data leaves it untouched; import it
+  to get everything back. The permission is remembered, and the strip asks you to reconnect
+  after a browser restart if it was dropped.
+- **Everywhere else, including a page opened straight from disk as `file://`** — *Export now*,
+  which is the same download the Export button produces. The File System Access API the
+  automatic path needs is not offered to `file://` pages, so run `node serve.js` and use
+  `http://localhost:8731` if you want backups to happen on their own.
+
+Exporting by hand counts as a backup either way, so the strip goes quiet for three days after
+you do it.
 
 ## Languages
 
@@ -229,7 +249,23 @@ node serve.js 8731
 ## 保存について
 
 `localStorage` はブラウザごと・端末ごとで、同期はしません。
-別の端末へ移すときやバックアップには、**書き出し** / **読み込み** を使ってください。
+そして**ブラウザの「閲覧履歴データの削除」で一緒に消えます**。誰も削除していないのに
+記録が消える原因はたいていこれです。ブラウザの外に控えを持ってください。
+
+## ブラウザの外に控えを置く
+
+バックアップが一度もないとき、および最後のバックアップから3日たったとき、ヘッダーの下に
+帯が出ます。ボタンの中身はブラウザによって変わります。
+
+- **Chrome / Edge を `http://localhost` か HTTPS で開いている場合** —「バックアップ先を選ぶ」。
+  置き場所を一度決めれば、編集のたびに1秒ほど遅れて自動で書き直します。ただの `.json`
+  ファイルなので、ブラウザのデータを消しても残ります。戻すときは「読み込み」から。
+- **それ以外（`file://` でファイルを直接開いた場合を含む）** —「今すぐ書き出す」。
+  書き出しボタンと同じダウンロードです。自動保存に使う File System Access API は
+  `file://` のページには提供されないので、自動で取りたい場合は `node serve.js` を起動して
+  `http://localhost:8731` から開いてください。
+
+手で書き出した場合もバックアップとして数えるので、そのあと3日間は帯が出ません。
 
 ## 言語を追加する
 
