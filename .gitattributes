@@ -3,3 +3,6 @@
 
 # Leave the vendored bundle byte-for-byte as shipped.
 vendor/fullcalendar.min.js -text
+
+# Batch files need CRLF, or cmd.exe mis-parses the last line of a block.
+*.cmd text eol=crlf

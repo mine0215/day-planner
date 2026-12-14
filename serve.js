@@ -1,6 +1,9 @@
-// Minimal static file server for local use: node serve.js [port]
+// Minimal static file server for local use: node serve.js [port] [--open]
 //
 // This exists only so browsers that restrict file:// pages can still open the planner.
+// Those restrictions are the reason to prefer it: a page served from localhost counts as
+// a real origin, so automatic backup to a file is available, while the same page opened
+// straight from disk gets an opaque origin and has to fall back to manual export.
 // It is deliberately bound to the loopback address: the planner's whole point is that
 // your data never leaves the machine, and a dev server on 0.0.0.0 would hand this
 // folder to anyone on the same network.
@@ -9,7 +12,9 @@ const fs = require("fs");
 const path = require("path");
 
 const root = __dirname;
-const port = Number(process.argv[2] || 8731);
+// Flags are skipped so the port stays optional in "node serve.js --open".
+const args = process.argv.slice(2).filter(a => a.charAt(0) !== "-");
+const port = Number(args[0]) || 8731;
 const host = "127.0.0.1";
 const types = {
   ".html": "text/html; charset=utf-8",
@@ -53,4 +58,18 @@ http.createServer((req, res) => {
     if (req.method === "HEAD") return res.end();
     fs.createReadStream(file).on("error", () => res.end()).pipe(res);
   });
-}).listen(port, host, () => console.log("http://" + host + ":" + port));
+}).listen(port, host, () => {
+  const url = "http://" + host + ":" + port;
+  console.log(url);
+  if (!process.argv.includes("--open")) return;
+  // Only ever a fixed loopback URL, so there is nothing here for a caller to inject.
+  const spawn = require("child_process").spawn;
+  const cmd = process.platform === "win32" ? ["cmd", ["/c", "start", "", url]]
+    : process.platform === "darwin" ? ["open", [url]]
+    : ["xdg-open", [url]];
+  try {
+    spawn(cmd[0], cmd[1], { stdio: "ignore", detached: true }).unref();
+  } catch (e) {
+    console.log("open it yourself: " + url);
+  }
+});
